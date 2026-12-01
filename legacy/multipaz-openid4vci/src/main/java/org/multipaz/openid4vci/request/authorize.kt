@@ -42,6 +42,7 @@ import org.multipaz.openid4vci.util.getReaderIdentity
 import org.multipaz.openid4vci.util.getSystemOfRecordUrl
 import org.multipaz.openid4vci.util.idToCode
 import org.multipaz.openid4vci.util.parseTxKind
+import org.multipaz.openid4vci.util.x509HashClientId
 import org.multipaz.rpc.backend.BackendEnvironment
 import org.multipaz.rpc.backend.Resources
 import org.multipaz.rpc.handler.InvalidRequestException
@@ -200,8 +201,9 @@ private suspend fun getOpenid4Vp(code: String, call: ApplicationCall) {
     val baseUrl = BackendEnvironment.getBaseUrl()
     val responseUri = "$baseUrl/openid4vp_response"
     val state = IssuanceState.getIssuanceState(id)
+    val readerIdentity = getReaderIdentity()
     val model = Openid4VpVerifierModel(
-        clientId = "redirect_uri:$responseUri",
+        clientId = readerIdentity.x509HashClientId(),
         ephemeralPrivateKey = Crypto.createEcPrivateKey(EcCurve.P256)
     )
     state.openid4VpVerifierModel = model
@@ -209,7 +211,7 @@ private suspend fun getOpenid4Vp(code: String, call: ApplicationCall) {
         state = stateRef,
         responseUri = responseUri,
         responseMode = "direct_post.jwt",
-        readerIdentity = getReaderIdentity(),
+        readerIdentity = readerIdentity,
         requests = mapOf(
             "pid" to EUPersonalID.getDocumentType().cannedRequests.first { it.id == "full" }
         )
