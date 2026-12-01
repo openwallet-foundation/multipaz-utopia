@@ -248,12 +248,18 @@ organizations/marketplace/mcp  # Node/TypeScript MCP storefront, npm build drive
 shared/issuer                  # Issuer logic shared by DMV and Bank of Utopia
 shared/theme                   # Design tokens, palettes, and the two shadowing stylesheets
 deployment/                    # Container image: nginx, per-service config, startup script
+legacy/                        # Legacy reference/demo servers moved from openwallet-foundation/multipaz
 ```
+
+> **Note:** All services in this repository (under `organizations/` and `legacy/`)
+> are demonstration and interoperability testbeds with no security guarantees; see
+> [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
 | Document                                                                               | Contents                                                                                |
 |----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| [SECURITY.md](SECURITY.md)                                                             | Security scope and non-production disclaimer                                            |
 | [organizations/marketplace/README.md](organizations/marketplace/README.md)             | Marketplace checkout, age verification, payment transaction                             |
 | [organizations/marketplace/mcp/README.md](organizations/marketplace/mcp/README.md)     | Agentic MCP storefront                                                                  |
 | [shared/theme/README.md](shared/theme/README.md)                                       | Palettes, design tokens, and how one theme reaches every service                        |

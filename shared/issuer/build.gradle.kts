@@ -19,7 +19,7 @@ java {
 
 dependencies {
     implementation(libs.multipaz)
-    implementation(libs.multipaz.openid4vci)
+    implementation(project(":legacy:multipaz-openid4vci"))
 
     implementation(libs.kotlinx.coroutines.core)
 

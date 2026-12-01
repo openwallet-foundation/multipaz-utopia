@@ -30,8 +30,8 @@ dependencies {
     implementation(libs.multipaz.doctypes)
     implementation(libs.multipaz.utopia)
     implementation(libs.multipaz.longfellow)
-    implementation(libs.multipaz.server)
-    implementation(libs.multipaz.verifier)
+    implementation(project(":legacy:multipaz-server"))
+    implementation(project(":legacy:multipaz-verifier"))
 
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)

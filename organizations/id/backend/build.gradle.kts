@@ -34,10 +34,10 @@ dependencies {
 
     implementation(project(":shared:issuer"))
     implementation(libs.multipaz)
-    implementation(libs.multipaz.server)
+    implementation(project(":legacy:multipaz-server"))
     implementation(libs.multipaz.doctypes)
     implementation(libs.multipaz.utopia)
-    implementation(libs.multipaz.openid4vci)
+    implementation(project(":legacy:multipaz-openid4vci"))
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
