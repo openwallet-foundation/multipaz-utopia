@@ -60,7 +60,7 @@ tasks.register("collectDependencies") {
                 if (dep.name.endsWith(".jar") && seenLibs.add(dep.name)) {
                     var serverLib: String? = null
                     for (s in serverLibs) {
-                        if (dep.name.startsWith("$s-")) {
+                        if (dep.name == "$s.jar" || dep.name.startsWith("$s-")) {
                             serverLib = s
                             break
                         }
