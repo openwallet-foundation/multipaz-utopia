@@ -18,6 +18,7 @@ import org.multipaz.openid4vci.util.codeToId
 import org.multipaz.server.common.getDomain
 import org.multipaz.openid4vci.util.getReaderIdentity
 import org.multipaz.openid4vci.util.idToCode
+import org.multipaz.openid4vci.util.x509HashClientId
 import org.multipaz.rpc.backend.BackendEnvironment
 import org.multipaz.util.parseToJsonElementBounded
 import kotlin.time.Clock
@@ -37,8 +38,9 @@ suspend fun credentialRequest(call: ApplicationCall) {
     val stateRef = idToCode(OpaqueIdType.OPENID4VP_STATE, id, timeout)
     val state = IssuanceState.getIssuanceState(id)
     val domain = BackendEnvironment.getDomain()
+    val readerIdentity = getReaderIdentity()
     val model = Openid4VpVerifierModel(
-        clientId = "origin:${domain}",
+        clientId = readerIdentity.x509HashClientId(),
         ephemeralPrivateKey = Crypto.createEcPrivateKey(EcCurve.P256)
     )
     state.openid4VpVerifierModel = model
@@ -46,7 +48,7 @@ suspend fun credentialRequest(call: ApplicationCall) {
         state = stateRef,
         responseMode = "dc_api.jwt",
         expectedOrigins = listOf(domain),
-        readerIdentity = getReaderIdentity(),
+        readerIdentity = readerIdentity,
         requests = mapOf(
             "pid" to EUPersonalID.getDocumentType().cannedRequests.first { it.id == "mandatory" }
         )

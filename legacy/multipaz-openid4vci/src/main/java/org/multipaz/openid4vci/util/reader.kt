@@ -5,6 +5,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlinx.io.bytestring.ByteString
 import org.multipaz.asn1.ASN1Integer
+import org.multipaz.crypto.Algorithm
 import org.multipaz.crypto.Crypto
 import org.multipaz.crypto.EcCurve
 import org.multipaz.crypto.AsymmetricKey
@@ -19,6 +20,7 @@ import org.multipaz.rpc.backend.getTable
 import org.multipaz.rpc.cache
 import org.multipaz.server.common.getBaseUrl
 import org.multipaz.storage.StorageTableSpec
+import org.multipaz.util.toBase64Url
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
@@ -32,6 +34,18 @@ suspend fun getReaderIdentity(): Openid4VpVerifierModel.ReaderIdentity {
             loadReaderIdentity(baseUrl)
         }
     }
+}
+
+/**
+ * Computes the `x509_hash:` Client Identifier for this reader identity from the SHA-256
+ * hash of its DER-encoded leaf certificate.
+ */
+suspend fun Openid4VpVerifierModel.ReaderIdentity.x509HashClientId(): String {
+    val leafHash = Crypto.digest(
+        Algorithm.SHA256,
+        certificateChain.certificates.first().encoded.toByteArray()
+    ).toBase64Url()
+    return "x509_hash:$leafHash"
 }
 
 private val lock = Mutex()
