@@ -15,7 +15,6 @@ import kotlinx.io.bytestring.ByteString
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -135,12 +134,9 @@ suspend fun verifierGet(call: ApplicationCall, command: String) {
 
 enum class Protocol {
     W3C_DC_MDOC_API,
-    W3C_DC_OPENID4VP_24,
     W3C_DC_OPENID4VP_29,
     W3C_DC_OPENID4VP_29_AND_MDOC_API,
-    W3C_DC_OPENID4VP_24_AND_MDOC_API,
     W3C_DC_MDOC_API_AND_OPENID4VP_29,
-    W3C_DC_MDOC_API_AND_OPENID4VP_24,
     URI_SCHEME_OPENID4VP_29,
     URI_SCHEME_ANNEX_A,
 }
@@ -468,14 +464,11 @@ private suspend fun handleDcBegin(
     val protocol = when (request.protocol) {
         // Keep in sync with verifier.html
         "w3c_dc_mdoc_api" -> Protocol.W3C_DC_MDOC_API
-        "w3c_dc_openid4vp_24" -> Protocol.W3C_DC_OPENID4VP_24
         "w3c_dc_openid4vp_29" -> Protocol.W3C_DC_OPENID4VP_29
         "w3c_dc_openid4vp_29_and_mdoc_api" -> Protocol.W3C_DC_OPENID4VP_29_AND_MDOC_API
-        "w3c_dc_openid4vp_24_and_mdoc_api" -> Protocol.W3C_DC_OPENID4VP_24_AND_MDOC_API
         "w3c_dc_mdoc_api_and_openid4vp_29" -> Protocol.W3C_DC_MDOC_API_AND_OPENID4VP_29
-        "w3c_dc_mdoc_api_and_openid4vp_24" -> Protocol.W3C_DC_MDOC_API_AND_OPENID4VP_24
         "uri_scheme_openid4vp_29" -> Protocol.URI_SCHEME_OPENID4VP_29
-        else -> throw InvalidRequestException("Unknown protocol '$request.protocol'")
+        else -> throw InvalidRequestException("Unknown protocol '${request.protocol}'")
     }
 
     // Create a new session
@@ -517,12 +510,9 @@ private suspend fun handleDcBegin(
         val exchangeProtocols = when (request.protocol) {
             // Keep in sync with verifier.html
             "w3c_dc_mdoc_api" -> listOf("org-iso-mdoc")
-            "w3c_dc_openid4vp_24" -> listOf("openid4vp")
             "w3c_dc_openid4vp_29" -> listOf(openid29)
             "w3c_dc_openid4vp_29_and_mdoc_api" -> listOf(openid29, "org-iso-mdoc")
-            "w3c_dc_openid4vp_24_and_mdoc_api" -> listOf("openid4vp", "org-iso-mdoc")
             "w3c_dc_mdoc_api_and_openid4vp_29" -> listOf("org-iso-mdoc", openid29)
-            "w3c_dc_mdoc_api_and_openid4vp_24" -> listOf("org-iso-mdoc", "openid4vp")
             else -> null
         }
         val beginResponse = if (exchangeProtocols != null) {
@@ -635,13 +625,11 @@ private suspend fun handleDcBeginRawDcql(
     val request = Json.decodeFromStringBounded(DCBeginRawDcqlRequest.serializer(), requestString)
     Logger.i(TAG, "rawDcql ${request.protocol} ${request.rawDcql}")
 
-    val (protocol, version) = when (request.protocol) {
+    val protocol = when (request.protocol) {
         // Keep in sync with verifier.html
-        "w3c_dc_openid4vp_24" -> Pair(Protocol.W3C_DC_OPENID4VP_24, OpenID4VP.Version.DRAFT_24)
-        "w3c_dc_openid4vp_29" -> Pair(Protocol.W3C_DC_OPENID4VP_29, OpenID4VP.Version.DRAFT_29)
-        else -> throw InvalidRequestException("Unknown protocol '$request.protocol'")
+        "w3c_dc_openid4vp_29" -> Protocol.W3C_DC_OPENID4VP_29
+        else -> throw InvalidRequestException("Unknown protocol '${request.protocol}'")
     }
-    Logger.i(TAG, "version $version")
 
     // Create a new session
     val issuerIdentifiers = parseIssuerIdentifiers(request.issuerIdentifiers)
@@ -676,7 +664,6 @@ private suspend fun handleDcBeginRawDcql(
         val dcqlToUse = VerificationUtil.injectIssuerIdentifiersIntoDcql(rawDcqlJson, session.issuerIdentifiers)
 
         val dcRequestString = calcDcRequestStringOpenID4VPforDCQL(
-            version = version,
             session = session,
             nonce = session.nonce,
             readerPublicKey = session.encryptionKey.publicKey as EcPublicKeyDoubleCoordinate,
@@ -688,11 +675,10 @@ private suspend fun handleDcBeginRawDcql(
             responseUri = null
         )
         Logger.i(TAG, "dcRequestString: $dcRequestString")
-        val dcRequestProtocol = when (version) {
-            OpenID4VP.Version.DRAFT_24 -> "openid4vp"
-            OpenID4VP.Version.DRAFT_29 -> {
-                if (request.signRequest) "openid4vp-v1-signed" else "openid4vp-v1-unsigned"
-            }
+        val dcRequestProtocol = if (request.signRequest) {
+            "openid4vp-v1-signed"
+        } else {
+            "openid4vp-v1-unsigned"
         }
         session.offeredDcProtocols = listOf(dcRequestProtocol)
         verifierSessionTable.update(
@@ -792,8 +778,7 @@ internal suspend fun processDcGetData(
         )
     }
     when (credentialProtocol) {
-        "openid4vp" -> handleDcGetDataOpenID4VP(24, session, credentialResponse)
-        "openid4vp-v1-signed", "openid4vp-v1-unsigned" -> handleDcGetDataOpenID4VP(29, session, credentialResponse)
+        "openid4vp-v1-signed", "openid4vp-v1-unsigned" -> handleDcGetDataOpenID4VP(session, credentialResponse)
         "org-iso-mdoc" -> handleDcGetDataMdocApi(session, credentialResponse)
         else -> throw IllegalArgumentException("unsupported protocol $credentialProtocol")
     }
@@ -804,14 +789,7 @@ internal suspend fun processDcGetData(
     }
 
     if (session.verifiablePresentations.size > 0) {
-        val clientIdToUse = when (credentialProtocol) {
-            "openid4vp-v1-signed", "openid4vp-v1-unsigned" -> "origin:${session.origin}"
-            else -> if (session.signRequest) {
-                "x509_san_dns:${session.host}"
-            } else {
-                "web-origin:${session.origin}"
-            }
-        }
+        val clientIdToUse = "origin:${session.origin}"
         pages.addAll(handleGetDataSdJwt(session, credentialProtocol, clientIdToUse))
     }
     return pages
@@ -878,7 +856,6 @@ private suspend fun handleDcGetDataMdocApi(
 }
 
 private suspend fun handleDcGetDataOpenID4VP(
-    version: Int,
     session: Session,
     credentialResponse: String
 ) {
@@ -912,23 +889,15 @@ private suspend fun handleDcGetDataOpenID4VP(
     }
     //Logger.iJson(TAG, "vpToken", vpToken)
 
-    for ((credentialId, value) in vpToken) {
-        val credentialResponses = when (version) {
-            24 -> when (value) {
-                is JsonArray -> value.map { it.jsonPrimitive.content }
-                else -> listOf(value.jsonPrimitive.content)
-            }
-            29 -> value.jsonArray.map { it.jsonPrimitive.content }
-            else -> throw IllegalArgumentException("Unsupported OpenID4VP version $version")
-        }
-        for (credentialResponse in credentialResponses) {
-            handleDcGetDataOpenID4VPForCredentialResponse(version, session, credentialResponse)
+    for ((_, value) in vpToken) {
+        val credentialResponses = value.jsonArray.map { it.jsonPrimitive.content }
+        for (credResponse in credentialResponses) {
+            handleDcGetDataOpenID4VPForCredentialResponse(session, credResponse)
         }
     }
 }
 
 private suspend fun handleDcGetDataOpenID4VPForCredentialResponse(
-    version: Int,
     session: Session,
     credentialResponse: String
 ) {
@@ -937,7 +906,7 @@ private suspend fun handleDcGetDataOpenID4VPForCredentialResponse(
     // for an ISO mdoc or IETF SD-JWT VC works for now...
     //
     val isMdoc = try {
-        val decodedCbor = Cbor.decode(credentialResponse.fromBase64Url())
+        Cbor.decode(credentialResponse.fromBase64Url())
         true
     } catch (e: Exception) {
         if (e is CancellationException) throw e
@@ -946,37 +915,18 @@ private suspend fun handleDcGetDataOpenID4VPForCredentialResponse(
     Logger.i(TAG, "isMdoc: $isMdoc")
 
     if (isMdoc) {
-        val effectiveClientId = if (session.signRequest) {
-            "x509_san_dns:${session.host}"
-        } else {
-            "web-origin:${session.origin}"
-        }
-        val handoverInfo = when (version) {
-            24 -> {
-                Cbor.encode(
-                    buildCborArray {
-                        add(session.origin)
-                        add(effectiveClientId)
-                        add(session.nonce.toByteArray().toBase64Url())
-                    }
-                )
+        val jwkThumbPrint = session.encryptionKey.publicKey.toJwkThumbprint(Algorithm.SHA256).toByteArray()
+        val handoverInfo = Cbor.encode(
+            buildCborArray {
+                add(session.origin)
+                add(session.nonce.toByteArray().toBase64Url())
+                if (session.encryptResponse) {
+                    add(jwkThumbPrint)
+                } else {
+                    add(Simple.NULL)
+                }
             }
-            29 -> {
-                val jwkThumbPrint = session.encryptionKey.publicKey.toJwkThumbprint(Algorithm.SHA256).toByteArray()
-                Cbor.encode(
-                    buildCborArray {
-                        add(session.origin)
-                        add(session.nonce.toByteArray().toBase64Url())
-                        if (session.encryptResponse) {
-                            add(jwkThumbPrint)
-                        } else {
-                            add(Simple.NULL)
-                        }
-                    }
-                )
-            }
-            else -> throw IllegalStateException("Unsupported OpenID4VP version $version")
-        }
+        )
         val handoverInfoDigest = Crypto.digest(Algorithm.SHA256, handoverInfo)
         session.sessionTranscript = Cbor.encode(
             buildCborArray {
@@ -1006,15 +956,12 @@ private suspend fun handleAnnexABegin(
     val protocol = when (request.protocol) {
         // Keep in sync with verifier.html
         "w3c_dc_mdoc_api" -> Protocol.W3C_DC_MDOC_API
-        "w3c_dc_openid4vp_24" -> Protocol.W3C_DC_OPENID4VP_24
         "w3c_dc_openid4vp_29" -> Protocol.W3C_DC_OPENID4VP_29
         "w3c_dc_openid4vp_29_and_mdoc_api" -> Protocol.W3C_DC_OPENID4VP_29_AND_MDOC_API
-        "w3c_dc_openid4vp_24_and_mdoc_api" -> Protocol.W3C_DC_OPENID4VP_24_AND_MDOC_API
         "w3c_dc_mdoc_api_and_openid4vp_29" -> Protocol.W3C_DC_MDOC_API_AND_OPENID4VP_29
-        "w3c_dc_mdoc_api_and_openid4vp_24" -> Protocol.W3C_DC_MDOC_API_AND_OPENID4VP_24
         "uri_scheme_openid4vp_29" -> Protocol.URI_SCHEME_OPENID4VP_29
         "uri_scheme_annex_a" -> Protocol.URI_SCHEME_ANNEX_A
-        else -> throw InvalidRequestException("Unknown protocol '$request.protocol'")
+        else -> throw InvalidRequestException("Unknown protocol '${request.protocol}'")
     }
 
     val baseUrl = BackendEnvironment.getBaseUrl()
@@ -1247,14 +1194,11 @@ private suspend fun handleOpenID4VPBegin(
     val protocol = when (request.protocol) {
         // Keep in sync with verifier.html
         "w3c_dc_mdoc_api" -> Protocol.W3C_DC_MDOC_API
-        "w3c_dc_openid4vp_24" -> Protocol.W3C_DC_OPENID4VP_24
         "w3c_dc_openid4vp_29" -> Protocol.W3C_DC_OPENID4VP_29
         "w3c_dc_openid4vp_29_and_mdoc_api" -> Protocol.W3C_DC_OPENID4VP_29_AND_MDOC_API
-        "w3c_dc_openid4vp_24_and_mdoc_api" -> Protocol.W3C_DC_OPENID4VP_24_AND_MDOC_API
         "w3c_dc_mdoc_api_and_openid4vp_29" -> Protocol.W3C_DC_MDOC_API_AND_OPENID4VP_29
-        "w3c_dc_mdoc_api_and_openid4vp_24" -> Protocol.W3C_DC_MDOC_API_AND_OPENID4VP_24
         "uri_scheme_openid4vp_29" -> Protocol.URI_SCHEME_OPENID4VP_29
-        else -> throw InvalidRequestException("Unknown protocol '$request.protocol'")
+        else -> throw InvalidRequestException("Unknown protocol '${request.protocol}'")
     }
 
     // Create a new session
@@ -1332,7 +1276,6 @@ private suspend fun handleOpenID4VPRequest(
             null
         }
         val requestString = calcDcRequestStringOpenID4VP(
-            version = OpenID4VP.Version.DRAFT_29,
             documentTypeRepository = documentTypeRepo,
             format = session.requestFormat,
             session = session,
@@ -2040,37 +1983,11 @@ private suspend fun calcDcRequest(
                 dcRequestString2 = null
             )
         }
-        Protocol.W3C_DC_OPENID4VP_24 -> {
-            return DCBeginResponse(
-                sessionId = sessionId,
-                dcRequestProtocol = "openid4vp",
-                dcRequestString = calcDcRequestStringOpenID4VP(
-                    OpenID4VP.Version.DRAFT_24,
-                    documentTypeRepository,
-                    format,
-                    session,
-                    null,
-                    request,
-                    nonce,
-                    origin,
-                    readerKey,
-                    readerPublicKey,
-                    readerAuthKey,
-                    signRequest,
-                    encryptResponse,
-                    OpenID4VP.ResponseMode.DC_API,
-                    null
-                ),
-                dcRequestProtocol2 = null,
-                dcRequestString2 = null
-            )
-        }
         Protocol.W3C_DC_OPENID4VP_29 -> {
             return DCBeginResponse(
                 sessionId = sessionId,
                 dcRequestProtocol = if (signRequest) "openid4vp-v1-signed" else "openid4vp-v1-unsigned",
                 dcRequestString = calcDcRequestStringOpenID4VP(
-                    OpenID4VP.Version.DRAFT_29,
                     documentTypeRepository,
                     format,
                     session,
@@ -2095,44 +2012,6 @@ private suspend fun calcDcRequest(
                 sessionId = sessionId,
                 dcRequestProtocol = if (signRequest) "openid4vp-v1-signed" else "openid4vp-v1-unsigned",
                 dcRequestString = calcDcRequestStringOpenID4VP(
-                    OpenID4VP.Version.DRAFT_29,
-                    documentTypeRepository,
-                    format,
-                    session,
-                    null,
-                    request,
-                    nonce,
-                    origin,
-                    readerKey,
-                    readerPublicKey,
-                    readerAuthKey,
-                    signRequest,
-                    encryptResponse,
-                    OpenID4VP.ResponseMode.DC_API,
-                    null
-                ),
-                dcRequestProtocol2 = "org-iso-mdoc",
-                dcRequestString2 = mdocCalcDcRequestStringMdocApi(
-                    documentTypeRepository,
-                    request,
-                    nonce,
-                    origin,
-                    readerKey,
-                    readerPublicKey,
-                    readerAuthKey,
-                    session,
-                    session.issuerIdentifiers,
-                    session.deviceRequestVersion,
-                    session.uniqueDocSetRequired,
-                ),
-            )
-        }
-        Protocol.W3C_DC_OPENID4VP_24_AND_MDOC_API -> {
-            return DCBeginResponse(
-                sessionId = sessionId,
-                dcRequestProtocol = "openid4vp",
-                dcRequestString = calcDcRequestStringOpenID4VP(
-                    OpenID4VP.Version.DRAFT_24,
                     documentTypeRepository,
                     format,
                     session,
@@ -2183,44 +2062,6 @@ private suspend fun calcDcRequest(
                 ),
                 dcRequestProtocol2 = if (signRequest) "openid4vp-v1-signed" else "openid4vp-v1-unsigned",
                 dcRequestString2 = calcDcRequestStringOpenID4VP(
-                    OpenID4VP.Version.DRAFT_29,
-                    documentTypeRepository,
-                    format,
-                    session,
-                    null,
-                    request,
-                    nonce,
-                    origin,
-                    readerKey,
-                    readerPublicKey,
-                    readerAuthKey,
-                    signRequest,
-                    encryptResponse,
-                    OpenID4VP.ResponseMode.DC_API,
-                    null
-                ),
-            )
-        }
-        Protocol.W3C_DC_MDOC_API_AND_OPENID4VP_24 -> {
-            return DCBeginResponse(
-                sessionId = sessionId,
-                dcRequestProtocol = "org-iso-mdoc",
-                dcRequestString = mdocCalcDcRequestStringMdocApi(
-                    documentTypeRepository,
-                    request,
-                    nonce,
-                    origin,
-                    readerKey,
-                    readerPublicKey,
-                    readerAuthKey,
-                    session,
-                    session.issuerIdentifiers,
-                    session.deviceRequestVersion,
-                    session.uniqueDocSetRequired,
-                ),
-                dcRequestProtocol2 = "openid4vp",
-                dcRequestString2 = calcDcRequestStringOpenID4VP(
-                    OpenID4VP.Version.DRAFT_24,
                     documentTypeRepository,
                     format,
                     session,
@@ -2385,7 +2226,6 @@ private suspend fun calcDcRequestNew(
 }
 
 private suspend fun calcDcRequestStringOpenID4VPforDCQL(
-    version: OpenID4VP.Version,
     session: Session,
     nonce: ByteString,
     readerPublicKey: EcPublicKeyDoubleCoordinate,
@@ -2397,7 +2237,6 @@ private suspend fun calcDcRequestStringOpenID4VPforDCQL(
     responseUri: String?
 ): String {
     return OpenID4VP.generateRequest(
-        version = version,
         origin = session.origin,
         nonce = nonce.toByteArray().toBase64Url(),
         responseEncryptionKey = if (encryptResponse) readerPublicKey else null,
@@ -2413,7 +2252,6 @@ private suspend fun calcDcRequestStringOpenID4VPforDCQL(
 }
 
 private suspend fun calcDcRequestStringOpenID4VP(
-    version: OpenID4VP.Version,
     documentTypeRepository: DocumentTypeRepository,
     format: String,
     session: Session,
@@ -2451,7 +2289,6 @@ private suspend fun calcDcRequestStringOpenID4VP(
         session.multiple
     )
     return calcDcRequestStringOpenID4VPforDCQL(
-        version = version,
         session = session,
         nonce = nonce,
         readerPublicKey = readerPublicKey,

@@ -243,9 +243,9 @@ class EnrollmentImpl: Enrollment, RpcAuthInspector by serverAuth {
                         backendEnvironment.getInterface(SecureAreaRepository::class)
                     val loadedKey = AsymmetricKey.parse(keyJson, secureAreaRepository)
                     return ServerIdentityRecord.fromKey(loadedKey).also {
-                        val cert = (loadedKey as? AsymmetricKey.X509Certified)?.certChain?.certificates?.first()
+                        val certChain = (loadedKey as? AsymmetricKey.X509Certified)?.certChain
                         // If configuration is wrong, it has to be re-configured correctly
-                        if(!isValid(cert, serverIdentity, configuration)) {
+                        if (!isValid(certChain, serverIdentity, configuration)) {
                             val message = "Configuration error: certificate for 'server_identities.${serverIdentity.jsonName}' is not generated correctly"
                             Logger.w(TAG, message)
                             throw IllegalStateException(message)
@@ -265,8 +265,7 @@ class EnrollmentImpl: Enrollment, RpcAuthInspector by serverAuth {
                     keyInfo = secureArea.getKeyInfo(keyData.alias),
                     certChain = keyData.certChain
                 )
-                val cert = loadedKey.certChain.certificates.first()
-                if (isValid(cert, serverIdentity, configuration)) {
+                if (isValid(loadedKey.certChain, serverIdentity, configuration)) {
                     return ServerIdentityRecord.fromKey(loadedKey)
                 } else {
                     table.delete(serverIdentity.name)
@@ -336,8 +335,7 @@ class EnrollmentImpl: Enrollment, RpcAuthInspector by serverAuth {
                         }
                     }
                     responseChannel.receive().also {
-                        val cert = it.certChain.certificates.first()
-                        if(!isValid(cert, serverIdentity, configuration)) {
+                        if (!isValid(it.certChain, serverIdentity, configuration)) {
                             val message = "Enrollment error: certificate for $serverIdentity was not generated correctly"
                             Logger.w(TAG, message)
                             throw IllegalStateException(message)
@@ -353,12 +351,17 @@ class EnrollmentImpl: Enrollment, RpcAuthInspector by serverAuth {
         }
 
         private fun isValid(
-            cert: X509Cert?,
+            certChain: X509CertChain?,
             identity: ServerIdentity,
             configuration: Configuration
         ): Boolean {
-            if (cert == null) {
-                return false
+            val cert = certChain?.certificates?.firstOrNull() ?: return false
+            if (identity == ServerIdentity.CREDENTIAL_SIGNING && certChain.certificates.size >= 2) {
+                val rootCountry = certChain.certificates.last().subject.countryName
+                if (rootCountry != null && cert.subject.countryName != rootCountry) {
+                    Logger.w(TAG, "Certificate for $identity country '${cert.subject.countryName}' does not match root country '$rootCountry'")
+                    return false
+                }
             }
             if (identity == ServerIdentity.KEY_ATTESTATION || identity == ServerIdentity.CLOUD_SECURE_AREA_BINDING) {
                 val basicConstraints = cert.basicConstraints
