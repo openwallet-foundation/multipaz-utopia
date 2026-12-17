@@ -21,6 +21,7 @@ import org.multipaz.rpc.backend.Configuration
 import org.multipaz.securearea.cloud.CloudSecureAreaServer
 import org.multipaz.securearea.cloud.SimplePassphraseFailureEnforcer
 import org.multipaz.server.common.ServerEnvironment
+import org.multipaz.server.common.injectCustomHtml
 import org.multipaz.server.request.certificateAuthority
 import org.multipaz.server.request.push
 import org.multipaz.server.request.rpc
@@ -96,9 +97,10 @@ private suspend fun handleGet(
     </html>
     """.trimIndent()
     )
+    val configuration = BackendEnvironment.getInterface(Configuration::class)!!
     call.respondText(
         contentType = ContentType.Text.Html,
-        text = sb.toString()
+        text = injectCustomHtml(sb.toString(), configuration)
     )
 }
 

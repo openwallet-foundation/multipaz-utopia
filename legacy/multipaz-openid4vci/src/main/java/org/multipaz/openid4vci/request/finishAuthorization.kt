@@ -18,8 +18,11 @@ import org.multipaz.openid4vci.util.getSystemOfRecordUrl
 import org.multipaz.server.common.getBaseUrl
 import org.multipaz.openid4vci.util.idToCode
 import org.multipaz.rpc.backend.BackendEnvironment
+import org.multipaz.rpc.backend.Configuration
 import org.multipaz.rpc.backend.Resources
 import org.multipaz.rpc.handler.InvalidRequestException
+import org.multipaz.server.common.customFooterHtml
+import org.multipaz.server.common.injectCustomFooterHtml
 import org.multipaz.util.Logger
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -116,24 +119,26 @@ private suspend fun processRedirect(
         }
     }.buildString()
     if (!redirectUri.startsWith("http://") && !redirectUri.startsWith("https://")) {
+        val configuration = BackendEnvironment.getInterface(Configuration::class)!!
+        val html = """
+                <!DOCTYPE html>
+                <html>
+                <head>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <title>Redirecting...</title>
+                </head>
+                <body>
+                <p>Redirecting back to your wallet...</p>
+                <script>
+                    // Attempt to automatically trigger the URI redirect
+                    window.location.href = "$parameterizedUri";
+                </script>
+                <p>If you are not redirected automatically, <a href="$parameterizedUri">click here</a>.</p>
+                </body>
+                </html>
+            """.trimIndent()
         call.respondText(
-            text = """
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-                    <title>Redirecting...</title>
-                    </head>
-                    <body>
-                    <p>Redirecting back to your wallet...</p>
-                    <script>
-                        // Attempt to automatically trigger the URI redirect
-                        window.location.href = "$parameterizedUri";
-                    </script>
-                    <p>If you are not redirected automatically, <a href="$parameterizedUri">click here</a>.</p>
-                    </body>
-                    </html>
-                """.trimIndent(),
+            text = injectCustomFooterHtml(html, configuration.customFooterHtml),
             contentType = ContentType.Text.Html
         )
     } else {
@@ -152,15 +157,17 @@ private suspend fun preauthorizedOffer(
         urlSchema, id, state, expiresIn = PREAUTHORIZED_OFFER_TIMEOUT)
     val resources = BackendEnvironment.getInterface(Resources::class)!!
     val preauthorizedHtml = resources.getStringResource("pre-authorized.html")!!
+    val configuration = BackendEnvironment.getInterface(Configuration::class)!!
+    val html = preauthorizedHtml
+        .replace("\$offer", offer)
+        .replace("\$encodedOffer", offer.encodeURLParameter())
+        .replace("\$txCode", if (txCode == null) {
+            "No verification code is required"
+        } else {
+            "Verification code: <code>$txCode</code>"
+        })
     call.respondText(
-        text = preauthorizedHtml
-            .replace("\$offer", offer)
-            .replace("\$encodedOffer", offer.encodeURLParameter())
-            .replace("\$txCode", if (txCode == null) {
-                "No verification code is required"
-            } else {
-                "Verification code: <code>$txCode</code>"
-            }),
+        text = injectCustomFooterHtml(html, configuration.customFooterHtml),
         contentType = ContentType.Text.Html
     )
 }
@@ -173,10 +180,12 @@ private suspend fun preauthorizedError(
         ?: "No further information"
     val resources = BackendEnvironment.getInterface(Resources::class)!!
     val preauthorizedHtml = resources.getStringResource("pre-authorized-error.html")!!
+    val configuration = BackendEnvironment.getInterface(Configuration::class)!!
+    val html = preauthorizedHtml
+        .replace("\$error", error)
+        .replace("\$description", description)
     call.respondText(
-        text = preauthorizedHtml
-            .replace("\$error", error)
-            .replace("\$description", description),
+        text = injectCustomFooterHtml(html, configuration.customFooterHtml),
         contentType = ContentType.Text.Html
     )
 }

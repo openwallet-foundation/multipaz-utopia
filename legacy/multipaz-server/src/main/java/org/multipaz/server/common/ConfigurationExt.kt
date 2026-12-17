@@ -39,3 +39,16 @@ val Configuration.enrollmentServerUrl: String? get() = getValue("enrollment_serv
  * present in the server's `www` resource folder.
  */
 val Configuration.customHeadHtml: String? get() = getValue("custom_head_html")
+
+/**
+ * HTML injected immediately before the closing `</body>` tag of every HTML page served by
+ * the server, from the `custom_footer_html` setting. `null` if not configured.
+ *
+ * This allows a deployment to display a custom footer (such as copyright and policy notices)
+ * at the bottom of every served page without forking the built-in markup, for example:
+ *
+ * ```json
+ * "custom_footer_html": "<footer style=\"margin-top:2em;padding:1em;border-top:1px solid #ccc;font-size:small;\">Copyright ...</footer>"
+ * ```
+ */
+val Configuration.customFooterHtml: String? get() = getValue("custom_footer_html")

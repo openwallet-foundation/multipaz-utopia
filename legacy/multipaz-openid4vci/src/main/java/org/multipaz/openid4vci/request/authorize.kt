@@ -44,8 +44,11 @@ import org.multipaz.openid4vci.util.idToCode
 import org.multipaz.openid4vci.util.parseTxKind
 import org.multipaz.openid4vci.util.x509HashClientId
 import org.multipaz.rpc.backend.BackendEnvironment
+import org.multipaz.rpc.backend.Configuration
 import org.multipaz.rpc.backend.Resources
 import org.multipaz.rpc.handler.InvalidRequestException
+import org.multipaz.server.common.customFooterHtml
+import org.multipaz.server.common.injectCustomFooterHtml
 import org.multipaz.server.enrollment.ServerIdentity
 import org.multipaz.server.enrollment.getServerIdentity
 import org.multipaz.util.Logger
@@ -186,10 +189,12 @@ private suspend fun getHtml(id: String, expiresIn: Duration, call: ApplicationCa
     val authorizationCode = idToCode(OpaqueIdType.AUTHORIZATION_STATE, id, expiresIn)
     val pidReadingCode = idToCode(OpaqueIdType.PID_READING, id, expiresIn)
     val authorizeHtml = resources.getStringResource("authorize.html")!!
+    val configuration = BackendEnvironment.getInterface(Configuration::class)!!
+    val html = authorizeHtml
+        .replace("\$authorizationCode", authorizationCode)
+        .replace("\$pidReadingCode", pidReadingCode)
     call.respondText(
-        text = authorizeHtml
-            .replace("\$authorizationCode", authorizationCode)
-            .replace("\$pidReadingCode", pidReadingCode),
+        text = injectCustomFooterHtml(html, configuration.customFooterHtml),
         contentType = ContentType.Text.Html
     )
 }
