@@ -21,9 +21,12 @@ import org.multipaz.records.data.idToToken
 import org.multipaz.records.data.toCbor
 import org.multipaz.records.data.tokenToId
 import org.multipaz.rpc.backend.BackendEnvironment
+import org.multipaz.rpc.backend.Configuration
 import org.multipaz.rpc.backend.Resources
 import org.multipaz.rpc.handler.InvalidRequestException
 import org.multipaz.rpc.handler.SimpleCipher
+import org.multipaz.server.common.customFooterHtml
+import org.multipaz.server.common.injectCustomFooterHtml
 import org.multipaz.util.Logger
 import org.multipaz.util.fromBase64Url
 import org.multipaz.util.toBase64Url
@@ -81,11 +84,13 @@ private suspend fun getHtml(code: String, call: ApplicationCall) {
             }
         }
     }
+    val configuration = BackendEnvironment.getInterface(Configuration::class)!!
+    val html = authorizeHtml
+        .replace("\$scope", oauthParams.scope)
+        .replace("\$authorizationCode", code)
+        .replace("\$personMap", personMap.toString())
     call.respondText(
-        text = authorizeHtml
-            .replace("\$scope", oauthParams.scope)
-            .replace("\$authorizationCode", code)
-            .replace("\$personMap", personMap.toString()),
+        text = injectCustomFooterHtml(html, configuration.customFooterHtml),
         contentType = ContentType.Text.Html
     )
 }
