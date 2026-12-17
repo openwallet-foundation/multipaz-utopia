@@ -141,13 +141,28 @@
 
     function buildFooter() {
         var footer = el("footer", "utopia-footer");
-        footer.appendChild(el("span", null,
+
+        var top = el("div", "utopia-footer-top");
+        top.appendChild(el("span", null,
             "Utopia is an imaginary jurisdiction built to demonstrate digital credentials. " +
             "No real identities, money, goods or licences are involved."));
         var link = el("a", null, "Multipaz \u2197");
         link.href = "https://developer.multipaz.org";
         link.rel = "noopener";
-        footer.appendChild(link);
+        top.appendChild(link);
+        footer.appendChild(top);
+
+        var legal = el("div", "utopia-footer-legal");
+        legal.appendChild(el("span", null, "Copyright Linux Foundation Europe"));
+        var policies = el("span", null,
+            "For web site terms of use, trademark policy and other project policies please see ");
+        var policiesLink = el("a", null, "https://linuxfoundation.eu/en/policies");
+        policiesLink.href = "https://linuxfoundation.eu/en/policies";
+        policiesLink.rel = "noopener";
+        policies.appendChild(policiesLink);
+        policies.appendChild(document.createTextNode("."));
+        legal.appendChild(policies);
+        footer.appendChild(legal);
         return footer;
     }
 

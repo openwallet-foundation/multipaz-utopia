@@ -169,13 +169,19 @@
     padding: 40px 28px;
     border-top: 1px solid var(--utopia-border);
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 16px;
     font-family: var(--utopia-font-sans);
     font-size: 12px;
     color: color-mix(in srgb, var(--utopia-ink) 55%, transparent);
+}
+
+.utopia-footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 20px;
+    flex-wrap: wrap;
 }
 
 .utopia-footer a {
@@ -185,6 +191,14 @@
 }
 
 .utopia-footer a:hover { text-decoration: underline; }
+
+.utopia-footer-legal {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 16px;
+    border-top: 1px solid color-mix(in srgb, var(--utopia-border) 60%, transparent);
+}
 
 @media (max-width: 860px) {
     .utopia-chrome-inner { padding: 10px 16px; gap: 10px; }
