@@ -17,12 +17,9 @@ async function onLoad() {
         var target = event.clickEvent.target
         var selected = target.getAttribute('value')
         if (selected === 'w3c_dc_mdoc_api' ||
-            selected === 'w3c_dc_openid4vp_24' ||
             selected === 'w3c_dc_openid4vp_29' ||
             selected === 'w3c_dc_openid4vp_29_and_mdoc_api' ||
-            selected === 'w3c_dc_openid4vp_24_and_mdoc_api' ||
             selected === 'w3c_dc_mdoc_api_and_openid4vp_29' ||
-            selected === 'w3c_dc_mdoc_api_and_openid4vp_24' ||
             selected === 'uri_scheme_openid4vp_29' ||
             selected === 'uri_scheme_annex_a'
         ) {
@@ -32,34 +29,25 @@ async function onLoad() {
 
             const openid4vp_sign_request_checkbox = document.getElementById("openid4vp-sign-request")
             openid4vp_sign_request_checkbox.hidden = (
-                selected !== 'w3c_dc_openid4vp_24' &&
                 selected !== 'w3c_dc_openid4vp_29' &&
                 selected !== 'w3c_dc_openid4vp_29_and_mdoc_api' &&
-                selected !== 'w3c_dc_openid4vp_24_and_mdoc_api' &&
-                selected !== 'w3c_dc_mdoc_api_and_openid4vp_29' &&
-                selected !== 'w3c_dc_mdoc_api_and_openid4vp_24'
+                selected !== 'w3c_dc_mdoc_api_and_openid4vp_29'
             )
 
             const openid4vp_encrypt_response_checkbox = document.getElementById("openid4vp-encrypt-response")
             openid4vp_encrypt_response_checkbox.hidden = (
-                selected !== 'w3c_dc_openid4vp_24' &&
                 selected !== 'w3c_dc_openid4vp_29' &&
                 selected !== 'w3c_dc_openid4vp_29_and_mdoc_api' &&
-                selected !== 'w3c_dc_openid4vp_24_and_mdoc_api' &&
                 selected !== 'w3c_dc_mdoc_api_and_openid4vp_29' &&
-                selected !== 'w3c_dc_mdoc_api_and_openid4vp_24' &&
                 selected !== 'uri_scheme_openid4vp_29'
             )
 
             const openid4vp_multiple_checkbox = document.getElementById("openid4vp-multiple")
             if (openid4vp_multiple_checkbox) {
                 openid4vp_multiple_checkbox.hidden = (
-                    selected !== 'w3c_dc_openid4vp_24' &&
                     selected !== 'w3c_dc_openid4vp_29' &&
                     selected !== 'w3c_dc_openid4vp_29_and_mdoc_api' &&
-                    selected !== 'w3c_dc_openid4vp_24_and_mdoc_api' &&
                     selected !== 'w3c_dc_mdoc_api_and_openid4vp_29' &&
-                    selected !== 'w3c_dc_mdoc_api_and_openid4vp_24' &&
                     selected !== 'uri_scheme_openid4vp_29'
                 )
             }
@@ -962,9 +950,7 @@ function isAnnexAOrC(protocol) {
         protocol === 'uri_scheme_annex_a' ||
         protocol === 'w3c_dc_mdoc_api' ||
         protocol === 'w3c_dc_openid4vp_29_and_mdoc_api' ||
-        protocol === 'w3c_dc_openid4vp_24_and_mdoc_api' ||
-        protocol === 'w3c_dc_mdoc_api_and_openid4vp_29' ||
-        protocol === 'w3c_dc_mdoc_api_and_openid4vp_24'
+        protocol === 'w3c_dc_mdoc_api_and_openid4vp_29'
     )
 }
 
@@ -974,33 +960,24 @@ function updateProtocolOptions(mdocOrVc) {
 
     const openid4vp_sign_request_checkbox = document.getElementById("openid4vp-sign-request")
     openid4vp_sign_request_checkbox.hidden = (
-        selectedProtocol !== 'w3c_dc_openid4vp_24' &&
         selectedProtocol !== 'w3c_dc_openid4vp_29' &&
         selectedProtocol !== 'w3c_dc_openid4vp_29_and_mdoc_api' &&
-        selectedProtocol !== 'w3c_dc_openid4vp_24_and_mdoc_api' &&
-        selectedProtocol !== 'w3c_dc_mdoc_api_and_openid4vp_29' &&
-        selectedProtocol !== 'w3c_dc_mdoc_api_and_openid4vp_24'
+        selectedProtocol !== 'w3c_dc_mdoc_api_and_openid4vp_29'
     )
     const openid4vp_encrypt_response_checkbox = document.getElementById("openid4vp-encrypt-response")
     openid4vp_encrypt_response_checkbox.hidden = (
-        selectedProtocol !== 'w3c_dc_openid4vp_24' &&
         selectedProtocol !== 'w3c_dc_openid4vp_29' &&
         selectedProtocol !== 'w3c_dc_openid4vp_29_and_mdoc_api' &&
-        selectedProtocol !== 'w3c_dc_openid4vp_24_and_mdoc_api' &&
         selectedProtocol !== 'w3c_dc_mdoc_api_and_openid4vp_29' &&
-        selectedProtocol !== 'w3c_dc_mdoc_api_and_openid4vp_24' &&
         selectedProtocol !== 'uri_scheme_openid4vp_29'
     )
 
     const openid4vp_multiple_checkbox = document.getElementById("openid4vp-multiple")
     if (openid4vp_multiple_checkbox) {
         openid4vp_multiple_checkbox.hidden = (
-            selectedProtocol !== 'w3c_dc_openid4vp_24' &&
             selectedProtocol !== 'w3c_dc_openid4vp_29' &&
             selectedProtocol !== 'w3c_dc_openid4vp_29_and_mdoc_api' &&
-            selectedProtocol !== 'w3c_dc_openid4vp_24_and_mdoc_api' &&
             selectedProtocol !== 'w3c_dc_mdoc_api_and_openid4vp_29' &&
-            selectedProtocol !== 'w3c_dc_mdoc_api_and_openid4vp_24' &&
             selectedProtocol !== 'uri_scheme_openid4vp_29'
         )
     }
@@ -1110,12 +1087,9 @@ async function requestDocument(format, docType, requestId, rawDcql, multiDocumen
         )
         showResponse(credentialResponse)
     } else if (selectedProtocol === "w3c_dc_mdoc_api" ||
-               selectedProtocol === "w3c_dc_openid4vp_24" ||
                selectedProtocol === 'w3c_dc_openid4vp_29' ||
                selectedProtocol === 'w3c_dc_openid4vp_29_and_mdoc_api' ||
-               selectedProtocol === 'w3c_dc_openid4vp_24_and_mdoc_api' ||
-               selectedProtocol === 'w3c_dc_mdoc_api_and_openid4vp_29' ||
-               selectedProtocol === 'w3c_dc_mdoc_api_and_openid4vp_24') {
+               selectedProtocol === 'w3c_dc_mdoc_api_and_openid4vp_29') {
         try {
             var signRequest = document.getElementById("openid4vp-sign-request-input").checked
             var encryptResponse = document.getElementById("openid4vp-encrypt-response-input").checked

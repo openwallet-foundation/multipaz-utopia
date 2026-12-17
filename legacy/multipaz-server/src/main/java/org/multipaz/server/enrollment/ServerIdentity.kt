@@ -403,10 +403,13 @@ suspend fun generateServerIdentityLeafCertificate(
     now: Instant = Clock.System.now().truncateToWholeSeconds(),
     expiration: Instant = now + CERTIFICATE_DURATION
 ): X509CertChain {
+    val signingKey = getLocalRootIdentity(serverIdentity, createOnRequest = true)
+    val certifyingChain = signingKey.certChain
+    val issuerCert = certifyingChain.certificates.first()
     val commonName = "${serverIdentity.commonName} at ${enrollmentRequest.url}"
     val subject = X500Name(buildMap {
         put(OID.COMMON_NAME.oid, ASN1String(commonName))
-        enrollmentRequest.country?.let {
+        (enrollmentRequest.country ?: issuerCert.subject.countryName)?.let {
             put(OID.COUNTRY_NAME.oid, ASN1String(it, ASN1StringTag.PRINTABLE_STRING.tag))
         }
         enrollmentRequest.stateOrProvince?.let {
@@ -422,9 +425,6 @@ suspend fun generateServerIdentityLeafCertificate(
             put(OID.ORGANIZATIONAL_UNIT_NAME.oid, ASN1String(it))
         }
     })
-    val signingKey = getLocalRootIdentity(serverIdentity, createOnRequest = true)
-    val certifyingChain = signingKey.certChain
-    val issuerCert = certifyingChain.certificates.first()
     val certificate = buildX509Cert(
         publicKey = enrollmentRequest.keyAttestation.publicKey,
         signingKey = signingKey,

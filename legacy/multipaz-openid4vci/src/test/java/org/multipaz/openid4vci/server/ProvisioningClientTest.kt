@@ -188,7 +188,7 @@ class ProvisioningClientTest {
             offer = OFFER_MDL,
             credentialFormat = CredentialFormat.Mdoc(DrivingLicense.MDL_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             )
@@ -201,7 +201,7 @@ class ProvisioningClientTest {
             offer = OFFER_MDL,
             credentialFormat = CredentialFormat.Mdoc(DrivingLicense.MDL_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -215,7 +215,7 @@ class ProvisioningClientTest {
             offer = OFFER_MDL,
             credentialFormat = CredentialFormat.Mdoc(DrivingLicense.MDL_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true",
                 "-param", "use_client_attestation_challenge=false"
@@ -229,7 +229,7 @@ class ProvisioningClientTest {
             offer = OFFER_NATURALIZATION,
             credentialFormat = CredentialFormat.SdJwt(UtopiaNaturalization.VCT),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true",
                 "-param", "support_client_assertion=true",
@@ -244,7 +244,7 @@ class ProvisioningClientTest {
             offer = OFFER_MDL,
             credentialFormat = CredentialFormat.Mdoc(DrivingLicense.MDL_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=false"
             )
@@ -257,7 +257,7 @@ class ProvisioningClientTest {
             offer = OFFER_PAYMENT,
             credentialFormat = CredentialFormat.Mdoc(DigitalPaymentCredential.CARD_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             )
@@ -270,7 +270,7 @@ class ProvisioningClientTest {
             offer = OFFER_PAYMENT_SD_JWT,
             credentialFormat = CredentialFormat.SdJwt(DigitalPaymentCredentialSdJwt.CARD_VCT),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             )
@@ -283,7 +283,7 @@ class ProvisioningClientTest {
             offer = OFFER_PAYMENT_SD_JWT,
             credentialFormat = CredentialFormat.SdJwt(DigitalPaymentCredentialSdJwt.CARD_VCT),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -297,7 +297,7 @@ class ProvisioningClientTest {
             offer = OFFER_MOVIE_TICKET_MDOC,
             credentialFormat = CredentialFormat.Mdoc(UtopiaMovieTicket.MOVIE_TICKET_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -312,7 +312,7 @@ class ProvisioningClientTest {
             offer = OFFER_MOVIE_TICKET_SD_JWT,
             credentialFormat = CredentialFormat.SdJwt(UtopiaMovieTicket.MOVIE_TICKET_VCT),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -327,7 +327,7 @@ class ProvisioningClientTest {
             offer = OFFER_MOVIE_TICKET_MDOC,
             credentialFormat = CredentialFormat.Mdoc(UtopiaMovieTicket.MOVIE_TICKET_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=false"
             ),
@@ -342,7 +342,7 @@ class ProvisioningClientTest {
                 offer = OFFER_PAYMENT,
                 credentialFormat = CredentialFormat.Mdoc(DigitalPaymentCredential.CARD_DOCTYPE),
                 serverArgs = arrayOf(
-                    "-param", "base_url=http://localhost",
+                    "-param", "base_url=https://issuer.example.com",
                     "-param", "database_engine=ephemeral",
                     "-param", "use_scopes=true"
                 ),
@@ -358,7 +358,7 @@ class ProvisioningClientTest {
                 offer = OFFER_PAYMENT,
                 credentialFormat = CredentialFormat.Mdoc(DigitalPaymentCredential.CARD_DOCTYPE),
                 serverArgs = arrayOf(
-                    "-param", "base_url=http://localhost",
+                    "-param", "base_url=https://issuer.example.com",
                     "-param", "database_engine=ephemeral",
                     "-param", "use_scopes=false"
                 ),
@@ -373,7 +373,7 @@ class ProvisioningClientTest {
             offer = OFFER_MDL,
             credentialFormat = CredentialFormat.Mdoc(DrivingLicense.MDL_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -388,7 +388,7 @@ class ProvisioningClientTest {
             offer = OFFER_NATURALIZATION,
             credentialFormat = CredentialFormat.SdJwt(UtopiaNaturalization.VCT),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -409,7 +409,7 @@ class ProvisioningClientTest {
             offer = OFFER_MDL,
             credentialFormat = CredentialFormat.Mdoc(DrivingLicense.MDL_DOCTYPE),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -423,7 +423,7 @@ class ProvisioningClientTest {
             offer = OFFER_NATURALIZATION,
             credentialFormat = CredentialFormat.SdJwt(UtopiaNaturalization.VCT),
             serverArgs = arrayOf(
-                "-param", "base_url=http://localhost",
+                "-param", "base_url=https://issuer.example.com",
                 "-param", "database_engine=ephemeral",
                 "-param", "use_scopes=true"
             ),
@@ -451,9 +451,11 @@ class ProvisioningClientTest {
         val serverEnvironment = ServerEnvironment.create(configuration) {
             add(CredentialFactoryRegistry::class, credentalFactoryRegistry)
         }
-        application {
-            installServerEnvironment(serverEnvironment)
-            configureRouting(serverEnvironment)
+        externalServices {
+            hosts("https://issuer.example.com") {
+                installServerEnvironment(serverEnvironment)
+                configureRouting(serverEnvironment)
+            }
         }
         val httpClient = createClient {
             followRedirects = false
@@ -560,7 +562,7 @@ class ProvisioningClientTest {
                         keyBindingType = KeyBindingType.OpenidProofOfPossession(
                             algorithm = signingAlgorithm,
                             clientId = clientPrefs.clientId,
-                            aud = "http://localhost"
+                            aud = "https://issuer.example.com"
                         ),
                         maxBatchSize = 1
                     ),
@@ -595,7 +597,7 @@ class ProvisioningClientTest {
                         }
                     ) {
                         put("iss", clientPrefs.clientId)
-                        put("aud", "http://localhost")
+                        put("aud", "https://issuer.example.com")
                         put("nonce", challenge)
                     }
                 }
@@ -654,16 +656,18 @@ class ProvisioningClientTest {
     @Test
     fun runWithPreauthorizedCodeAndRefresh() = testApplication {
         val serverArgs = arrayOf(
-            "-param", "base_url=http://localhost",
+            "-param", "base_url=https://issuer.example.com",
             "-param", "database_engine=ephemeral",
         )
         val configuration = ServerConfiguration(serverArgs)
         val serverEnvironment = ServerEnvironment.create(configuration) {
             add(CredentialFactoryRegistry::class, credentalFactoryRegistry)
         }
-        application {
-            installServerEnvironment(serverEnvironment)
-            configureRouting(serverEnvironment)
+        externalServices {
+            hosts("https://issuer.example.com") {
+                installServerEnvironment(serverEnvironment)
+                configureRouting(serverEnvironment)
+            }
         }
         val httpClient = createClient {
             followRedirects = false
@@ -673,7 +677,7 @@ class ProvisioningClientTest {
         val env = TestBackendEnvironment(httpClient)
         withContext(env) {
 
-            val response = httpClient.post( "http://localhost/preauthorized_offer") {
+            val response = httpClient.post( "https://issuer.example.com/preauthorized_offer") {
                 headers {
                     append("Content-Type", "application/json")
                 }
@@ -1092,12 +1096,12 @@ class ProvisioningClientTest {
     }
 
     companion object {
-        const val OFFER_MDL = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22http%3A%2F%2Flocalhost%22%2C%22credential_configuration_ids%22%3A%5B%22mDL%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
-        const val OFFER_NATURALIZATION = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22http%3A%2F%2Flocalhost%22%2C%22credential_configuration_ids%22%3A%5B%22utopia_naturalization%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
-        const val OFFER_PAYMENT = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22http%3A%2F%2Flocalhost%22%2C%22credential_configuration_ids%22%3A%5B%22payment_sca_mdoc%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
-        const val OFFER_PAYMENT_SD_JWT = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22http%3A%2F%2Flocalhost%22%2C%22credential_configuration_ids%22%3A%5B%22payment_sca_sd_jwt%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
-        const val OFFER_MOVIE_TICKET_MDOC = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22http%3A%2F%2Flocalhost%22%2C%22credential_configuration_ids%22%3A%5B%22utopia_movie_ticket_mdoc%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
-        const val OFFER_MOVIE_TICKET_SD_JWT = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22http%3A%2F%2Flocalhost%22%2C%22credential_configuration_ids%22%3A%5B%22utopia_movie_ticket_sd_jwt%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
+        const val OFFER_MDL = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22https%3A%2F%2Fissuer.example.com%22%2C%22credential_configuration_ids%22%3A%5B%22mDL%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
+        const val OFFER_NATURALIZATION = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22https%3A%2F%2Fissuer.example.com%22%2C%22credential_configuration_ids%22%3A%5B%22utopia_naturalization%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
+        const val OFFER_PAYMENT = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22https%3A%2F%2Fissuer.example.com%22%2C%22credential_configuration_ids%22%3A%5B%22payment_sca_mdoc%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
+        const val OFFER_PAYMENT_SD_JWT = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22https%3A%2F%2Fissuer.example.com%22%2C%22credential_configuration_ids%22%3A%5B%22payment_sca_sd_jwt%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
+        const val OFFER_MOVIE_TICKET_MDOC = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22https%3A%2F%2Fissuer.example.com%22%2C%22credential_configuration_ids%22%3A%5B%22utopia_movie_ticket_mdoc%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
+        const val OFFER_MOVIE_TICKET_SD_JWT = "openid-credential-offer://?credential_offer=%7B%22credential_issuer%22%3A%22https%3A%2F%2Fissuer.example.com%22%2C%22credential_configuration_ids%22%3A%5B%22utopia_movie_ticket_sd_jwt%22%5D%2C%22grants%22%3A%7B%22authorization_code%22%3A%7B%7D%7D%7D"
 
         // Credential Request parameters defined in OpenID4VCI 1.0 section 8.2.
         val CREDENTIAL_REQUEST_PARAMETERS = setOf(

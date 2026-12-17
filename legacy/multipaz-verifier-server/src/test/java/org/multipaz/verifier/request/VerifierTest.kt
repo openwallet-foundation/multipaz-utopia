@@ -31,7 +31,7 @@ import kotlin.time.Duration.Companion.days
 
 class VerifierTest {
     @Test
-    fun rawDcqlDraft24UnsignedAndOfferedProtocolEnforcement() = runBlocking {
+    fun rawDcqlOpenId4Vp1UnsignedAndOfferedProtocolEnforcement() = runBlocking {
         val now = Clock.System.now()
         val readerRootKey = Crypto.createEcPrivateKey(EcCurve.P256)
         val readerRootCert = MdocUtil.generateReaderRootCertificate(
@@ -88,7 +88,7 @@ class VerifierTest {
             requestId = "",
             rawDcql = rawDcql,
             multiDocumentRequestId = "",
-            protocol = Protocol.W3C_DC_OPENID4VP_24,
+            protocol = Protocol.W3C_DC_OPENID4VP_29,
             nonce = nonce,
             origin = origin,
             host = host,
@@ -99,7 +99,7 @@ class VerifierTest {
         val repo = DocumentTypeRepository().apply { addKnownTypes() }
         val beginResponse = calcDcRequestNewRawDcql(
             rawDcql = rawDcql,
-            exchangeProtocols = listOf("openid4vp"),
+            exchangeProtocols = listOf("openid4vp-v1-unsigned"),
             sessionId = "session-1",
             documentTypeRepository = repo,
             session = session,
@@ -111,9 +111,9 @@ class VerifierTest {
             signRequest = false,
             encryptResponse = false,
         )
-        assertEquals(listOf("openid4vp"), session.offeredDcProtocols)
+        assertEquals(listOf("openid4vp-v1-unsigned"), session.offeredDcProtocols)
         val requestJson = Json.decodeFromString<JsonObject>(beginResponse.dcRequestString)
-        // Unsigned Draft 24 request has no "client_id" or signed "request" JWT in the DC request payload
+        // Unsigned OpenID4VP 1.0 request has no "client_id" or signed "request" JWT in the DC request payload
         assertEquals(null, requestJson["client_id"])
         assertEquals(null, requestJson["request"])
 
@@ -121,15 +121,15 @@ class VerifierTest {
         try {
             processDcGetData(
                 session = session,
-                credentialProtocol = "openid4vp-v1-unsigned",
+                credentialProtocol = "openid4vp-v1-signed",
                 credentialResponse = "{}"
             )
             fail("Expected IllegalArgumentException for unoffered protocol")
         } catch (e: IllegalArgumentException) {
-            assertEquals("Credential protocol 'openid4vp-v1-unsigned' was not offered in session", e.message)
+            assertEquals("Credential protocol 'openid4vp-v1-signed' was not offered in session", e.message)
         }
 
-        // Verify that a presentation with audience "web-origin:https://verifier.example.com" succeeds
+        // Verify that a presentation with audience "origin:https://verifier.example.com" succeeds
         val issuerKey = Crypto.createEcPrivateKey(EcCurve.P256)
         val issuerCert = MdocUtil.generateReaderRootCertificate(
             readerRootKey = AsymmetricKey.AnonymousExplicit(issuerKey),
@@ -154,7 +154,7 @@ class VerifierTest {
         val sdJwtKb = sdJwt.present(
             signingKey = AsymmetricKey.AnonymousExplicit(holderKey),
             nonce = nonce.toByteArray().toBase64Url(),
-            audience = "web-origin:$origin",
+            audience = "origin:$origin",
             creationTime = now,
         )
         val credentialResponse = buildJsonObject {
@@ -165,7 +165,7 @@ class VerifierTest {
 
         val pages = processDcGetData(
             session = session,
-            credentialProtocol = "openid4vp",
+            credentialProtocol = "openid4vp-v1-unsigned",
             credentialResponse = credentialResponse
         )
         assertEquals(1, pages.size)
