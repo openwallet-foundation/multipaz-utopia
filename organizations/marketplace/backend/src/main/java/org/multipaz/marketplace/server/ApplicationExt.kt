@@ -26,5 +26,8 @@ fun Application.configureRouting(environment: Deferred<ServerEnvironment>) {
         post("/checkout") { marketplaceCheckout(call) }
         post("/delegated/request") { marketplaceDelegatedRequest(call) }
         post("/delegated/settle") { marketplaceDelegatedSettle(call) }
+        for (step in listOf("reserve", "capture", "release")) {
+            post("/agent-payments/$step") { marketplaceAgentPayment(call, step) }
+        }
     }
 }

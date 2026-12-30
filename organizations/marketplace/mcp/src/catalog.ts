@@ -21,7 +21,15 @@ export interface BackendCatalog {
     glyph: string;
     tint: number;
     reviews?: Array<{ author: string; rating: number; text: string }>;
+    seller?: string;
+    shipsInDays?: number;
   }>;
+}
+
+/** Who sells and ships a product — what the merchant agents group offers by. */
+export interface Seller {
+  name: string;
+  shipsInDays: number;
 }
 
 /** The backend verifier only proves 18+, so every age-restricted product maps to this threshold. */
@@ -69,11 +77,17 @@ export function glyphTile(glyph: string, tint: number): string {
 }
 
 /** Maps the backend payload to CredentAgent Products plus a reviews map keyed by MCP product id. */
-export function mapCatalog(body: BackendCatalog): { products: Product[]; reviews: Record<string, Review[]> } {
+export function mapCatalog(body: BackendCatalog): {
+  products: Product[];
+  reviews: Record<string, Review[]>;
+  sellers: Record<string, Seller>;
+} {
   const aisleNames = new Map(body.aisles.map((a) => [a.id, a.name]));
   const reviews: Record<string, Review[]> = {};
+  const sellers: Record<string, Seller> = {};
   const products = body.products.map((p) => {
     const id = mcpProductId(p.id);
+    sellers[id] = { name: p.seller ?? "Utopia Marketplace", shipsInDays: p.shipsInDays ?? 2 };
     if (p.reviews?.length) {
       reviews[id] = p.reviews.map((r) => ({ author: r.author, rating: r.rating, text: r.text }));
     }
@@ -89,7 +103,7 @@ export function mapCatalog(body: BackendCatalog): { products: Product[]; reviews
     if (p.ageRestricted) product.minimumAge = AGE_RESTRICTED_MINIMUM_AGE;
     return product;
   });
-  return { products, reviews };
+  return { products, reviews, sellers };
 }
 
 export interface HttpCatalogOptions {
@@ -102,7 +116,12 @@ export interface HttpCatalogOptions {
 }
 
 /** A CatalogSource whose `reviews` object is refreshed in place on every successful load. */
-export type HttpCatalog = CatalogSource & { readonly reviews: Record<string, Review[]> };
+export type HttpCatalog = CatalogSource & {
+  readonly reviews: Record<string, Review[]>;
+  readonly sellers: Record<string, Seller>;
+  /** True while the last refresh failed and an older snapshot is being served. */
+  readonly stale: boolean;
+};
 
 /**
  * A CredentAgent CatalogSource backed by the marketplace backend's GET /catalog.
@@ -117,7 +136,9 @@ export function httpCatalog(opts: HttpCatalogOptions): HttpCatalog {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const now = opts.now ?? Date.now;
   const reviews: Record<string, Review[]> = {};
+  const sellers: Record<string, Seller> = {};
   let snapshot: Product[] | null = null;
+  let stale = false;
   let freshUntil = 0;
   let inFlight: Promise<Product[]> | null = null;
 
@@ -130,11 +151,14 @@ export function httpCatalog(opts: HttpCatalogOptions): HttpCatalog {
       snapshot = mapped.products;
       for (const key of Object.keys(reviews)) delete reviews[key];
       Object.assign(reviews, mapped.reviews);
+      Object.assign(sellers, mapped.sellers);
       freshUntil = now() + ttlMs;
+      stale = false;
       return snapshot;
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       if (!snapshot) throw new Error(`Marketplace catalog unavailable: ${reason}`);
+      stale = true;
       console.warn(`[catalog] refresh from ${opts.url} failed (${reason}); serving last-known-good`);
       freshUntil = now() + ttlMs;
       return snapshot;
@@ -143,6 +167,10 @@ export function httpCatalog(opts: HttpCatalogOptions): HttpCatalog {
 
   return {
     reviews,
+    sellers,
+    get stale() {
+      return stale;
+    },
     load() {
       if (snapshot && now() < freshUntil) return Promise.resolve(snapshot);
       inFlight ??= refresh().finally(() => {

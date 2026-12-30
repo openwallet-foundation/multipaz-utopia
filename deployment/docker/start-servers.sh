@@ -23,6 +23,14 @@ EXTRA_PARAMS="${EXTRA_PARAMS:-}"
 # account that exists in the target System of Record.
 PAYEE_ACCOUNT="${PAYEE_ACCOUNT:-}"
 
+# Set a long random value to make agent (away) purchases move money. Unset ⇒ they are recorded
+# only. The marketplace server and the MCP storefront share it; nothing else should know it.
+AGENT_SETTLEMENT_TOKEN="${AGENT_SETTLEMENT_TOKEN:-}"
+export AGENT_SETTLEMENT_TOKEN
+# The store's id inside a signed mandate: the host (and port) of the public origin.
+AGENT_MERCHANT_ID="${BASE_URL#*://}"
+AGENT_MERCHANT_ID="${AGENT_MERCHANT_ID%%/*}"
+
 if [ -z "$ADMIN_PASS" ] ; then
   if [ "$BASE_URL" = "http://localhost:8100" ] ; then
     ADMIN_PASS=multipaz
@@ -102,7 +110,7 @@ service records registry org.multipaz.records.server.Main 8004 -param admin_pass
 # registry_url keeps UPay's account-statement reads inside the deployment rather than routing
 # them out through BASE_URL and back.
 service verifier upay org.multipaz.upay.server.Main 8009 -param registry_url=http://localhost:8004
-service verifier marketplace org.multipaz.marketplace.server.Main 8010 ${PAYEE_ACCOUNT:+-param payee_account=$PAYEE_ACCOUNT}
+service verifier marketplace org.multipaz.marketplace.server.Main 8010 ${PAYEE_ACCOUNT:+-param payee_account=$PAYEE_ACCOUNT} ${AGENT_SETTLEMENT_TOKEN:+-param agent_settlement_token=$AGENT_SETTLEMENT_TOKEN -param agent_settlement_merchant_id=$AGENT_MERCHANT_ID}
 service openid4vci bank_of_utopia org.multipaz.utopia.organizations.bankofutopia.server.Main 8017 -param admin_password=$ADMIN_PASS
 service openid4vci dmv org.multipaz.utopia.organizations.dmv.server.Main 8002 -param admin_password=$ADMIN_PASS
 service openid4vci id org.multipaz.utopia.organizations.idservices.server.Main 8018 -param admin_password=$ADMIN_PASS

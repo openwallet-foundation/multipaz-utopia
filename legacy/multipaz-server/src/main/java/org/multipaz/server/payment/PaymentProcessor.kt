@@ -33,4 +33,24 @@ interface PaymentProcessor {
      */
     @RpcMethod(endpoint = "commit")
     suspend fun commitTransaction(presentmentRecord: PresentmentRecord): String
+
+    /**
+     * Verifies an agent's purchase under a signed mandate and reserves its amount.
+     *
+     * @return the reservation id; the same purchase always gets the same one.
+     */
+    @RpcMethod(endpoint = "reserve")
+    suspend fun reserveMandatePayment(request: MandatePaymentRequest): String
+
+    /**
+     * Moves the money of a reservation.
+     *
+     * @return transaction confirmation id
+     */
+    @RpcMethod(endpoint = "capture")
+    suspend fun captureReservation(reservationId: String): String
+
+    /** Frees a reservation that will not be captured. Returns the reservation id. */
+    @RpcMethod(endpoint = "release")
+    suspend fun releaseReservation(reservationId: String): String
 }

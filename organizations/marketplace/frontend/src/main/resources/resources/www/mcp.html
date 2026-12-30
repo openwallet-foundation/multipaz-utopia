@@ -13,8 +13,8 @@
     <a class="mk-back" href="index.html">← Marketplace</a>
     <p class="mk-eyebrow">Try it live</p>
     <h1 class="mk-hero">Take the Marketplace MCP for a spin.</h1>
-    <p class="mk-lead">Start with our live catalog below, then browse the full catalog in an MCP
-        product picker. Checkout always stays yours to approve.</p>
+    <p class="mk-lead">Sign a spending limit once and let your assistant shop while you’re away,
+        or shop together with our live catalog and approve each checkout.</p>
 
     <button class="mk-mcp-try" type="button" data-scroll-to="mcp-showcase">Try the checkout flow</button>
 
@@ -37,15 +37,89 @@
     </section>
 
     <section class="mk-mcp-note" aria-labelledby="mcp-endpoint-title">
-        <h2 id="mcp-endpoint-title">Connect your MCP client</h2>
-        <p>Use this endpoint with an MCP-compatible client when connected through the Utopia gateway:</p>
-        <code>/mcp</code>
+        <h2 id="mcp-endpoint-title">Connect your assistant</h2>
+        <p>Add the Marketplace to Claude, ChatGPT or goose with this server address:</p>
+        <div class="mk-connect-endpoint">
+            <code id="mcp-endpoint">https://utopia.multipaz.org/mcp</code>
+            <button class="mk-connect-copy" type="button" data-copy-endpoint>Copy</button>
+        </div>
+        <p id="mcp-copy-status" class="mk-connect-status" role="status"></p>
+
+        <div class="mk-connect-grid">
+            <article class="mk-connect-card" aria-labelledby="connect-claude-title">
+                <h3 id="connect-claude-title">Claude</h3>
+                <a class="mk-connect-button" target="_blank" rel="noopener noreferrer"
+                   href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Utopia%20Marketplace&amp;connectorUrl=https%3A%2F%2Futopia.multipaz.org%2Fmcp">Add to Claude</a>
+                <p class="mk-connect-hint">Opens Claude with the form filled in. You review and confirm.</p>
+                <h4>Or add it by hand</h4>
+                <ol>
+                    <li>Open <strong>Customize → Connectors</strong>.</li>
+                    <li>Select <strong>Add</strong>, then <strong>Add custom connector</strong>.</li>
+                    <li>Paste the server address, then select <strong>Continue</strong>.</li>
+                    <li>Select <strong>Add</strong>. No sign-in is needed.</li>
+                </ol>
+                <p class="mk-connect-hint">The Free plan allows one custom connector. On Team and
+                    Enterprise, an Owner adds it for the organization.</p>
+            </article>
+
+            <article class="mk-connect-card" aria-labelledby="connect-chatgpt-title">
+                <h3 id="connect-chatgpt-title">ChatGPT</h3>
+                <a class="mk-connect-button" target="_blank" rel="noopener noreferrer"
+                   href="https://chatgpt.com/plugins" data-copy-endpoint>Add to ChatGPT</a>
+                <p class="mk-connect-hint">Copies the server address and opens ChatGPT’s Plugins
+                    page.</p>
+                <h4>Then, on ChatGPT web</h4>
+                <ol>
+                    <li>Select <strong>+</strong>, then <strong>Add custom MCP server</strong>.</li>
+                    <li>Name it <strong>Utopia Marketplace</strong> and paste the server address under
+                        <strong>Connection</strong>.</li>
+                    <li>Choose <strong>No authentication</strong>.</li>
+                    <li>Accept the risk notice and select <strong>Create as a plugin</strong>.</li>
+                </ol>
+                <p class="mk-connect-hint">OpenAI lists this for Business and Enterprise/Edu
+                    workspaces. On Business, an admin or owner sets it up.</p>
+            </article>
+
+            <article class="mk-connect-card" aria-labelledby="connect-goose-title">
+                <h3 id="connect-goose-title">goose</h3>
+                <a class="mk-connect-button"
+                   href="goose://extension?url=https%3A%2F%2Futopia.multipaz.org%2Fmcp&amp;type=streamable_http&amp;id=utopia-marketplace&amp;name=Utopia%20Marketplace&amp;description=Shop%20the%20Utopia%20Marketplace">Add to goose</a>
+                <p class="mk-connect-hint">Needs goose Desktop. It adds the extension straight away;
+                    start a new chat to use it.</p>
+                <h4>Or add it by hand</h4>
+                <ol>
+                    <li>In goose Desktop, open <strong>Extensions</strong> in the sidebar.</li>
+                    <li>Select <strong>Add custom extension</strong>.</li>
+                    <li>Name it <strong>Utopia Marketplace</strong>, choose the Streamable HTTP type and
+                        paste the server address.</li>
+                    <li>Select <strong>Add</strong>.</li>
+                </ol>
+                <p class="mk-connect-hint">In the CLI, run <strong>goose configure</strong>, then
+                    <strong>Add Extension</strong> and
+                    <strong>Remote Extension (Streamable HTTP)</strong>.</p>
+            </article>
+        </div>
+
         <p class="mk-finePrint">When running the MCP server directly, use
             <code>http://localhost:3005/mcp</code>.</p>
     </section>
 
+    <section class="mk-mcp-section" aria-labelledby="mcp-away-title">
+        <p class="mk-eyebrow">While you’re away</p>
+        <h2 id="mcp-away-title">Sign once. Your assistant does the shopping.</h2>
+        <ol class="mk-mcp-steps">
+            <li><strong>Sign a mandate on your phone</strong>, for example “a pair of shoes, max $100”.</li>
+            <li><strong>Your assistant asks several merchant agents.</strong></li>
+            <li><strong>Each merchant agent confirms</strong> its product and price.</li>
+            <li><strong>Your assistant issues the payment mandate</strong>, within the limit you signed.</li>
+            <li><strong>The merchant confirms shipping.</strong></li>
+            <li><strong>You’re told what is shipping and by whom.</strong></li>
+        </ol>
+        <p>Each receipt says whether your Utopia account was charged or the order was only recorded.</p>
+    </section>
+
     <section class="mk-mcp-section" aria-labelledby="mcp-flow-title">
-        <p class="mk-eyebrow">How it works</p>
+        <p class="mk-eyebrow">When you shop together</p>
         <h2 id="mcp-flow-title">Your assistant shops. You approve.</h2>
         <ol class="mk-mcp-steps">
             <li><strong>Browse and prepare.</strong> Your assistant uses MCP tools to browse the
@@ -62,7 +136,7 @@
 
     <section class="mk-mcp-section mk-mcp-section--quiet" aria-labelledby="mcp-safety-title">
         <p class="mk-eyebrow">Why it is safe to hand off</p>
-        <h2 id="mcp-safety-title">The assistant never gets the final say.</h2>
+        <h2 id="mcp-safety-title">The assistant never goes past your say-so.</h2>
         <p>The checkout gate derives the amount from the Marketplace catalog, checks it against what
             your wallet signed, and re-checks the age policy over the disclosed claims. Verification
             happens before settlement, so an order the policy refuses is never charged.</p>
@@ -74,5 +148,6 @@
 </main>
 <script src="catalog.js"></script>
 <script src="mcp-demo.js"></script>
+<script src="mcp-connect.js"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@ const completedOrderStore = new FileOrderStore<CompletedOrderRecord>(completedOr
 // MCP_BASE_URL lets a tunnel (e.g. cloudflared) set the public origin so the checkout link the
 // `checkout` tool mints is openable off-device (a phone). Falls back to localhost for local dev.
 const baseUrl = process.env.MCP_BASE_URL ?? `http://localhost:${PORT}`;
-const { store, catalog, usingStandIn } = buildStore({ createdOrderStore, completedOrderStore, baseUrl });
+const { app, store, catalog, usingStandIn } = buildStore({ createdOrderStore, completedOrderStore, baseUrl });
 
 // Same-origin proxy (real backend only): forward /marketplace/* to the Kotlin stack so the
 // delegated page + the Multipaz verifier share ONE origin (the tunnel) — the wallet ceremony is
@@ -167,7 +167,7 @@ store.app.get("/dev/ledger", (req, res) => {
 </body></html>`);
 });
 
-await new Promise<void>((resolve) => { store.app.listen(PORT, () => resolve()); });
+await new Promise<void>((resolve) => { app.listen(PORT, () => resolve()); });
 console.log(`
   Utopia Marketplace — delegated rail demo → http://localhost:${PORT}
   verifier: ${usingStandIn ? `LOCAL STAND-IN (presence-only-demo) · mode: ${process.env.VERDICT ?? "ok"}` : `Multipaz + UPay → ${process.env.MARKETPLACE_KOTLIN_BASE}`}

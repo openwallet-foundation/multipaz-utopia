@@ -87,7 +87,9 @@ class CredentialFactoryDigitalPaymentCredentialSdJwt : CredentialFactory {
         )
 
         val claimsObj = buildJsonObject {
-            put("credential_id", "urn:multipaz:cred:${credentialId.bucket}:${credentialId.index}")
+            // The account an agent purchase is debited from. Wallets asked for `credential_id` or this
+            // share only the former when a card has both, so the card carries this one alone.
+            put("payment_instrument_id", accountNumber)
             put("network", network)
             put("last_four", lastFour)
         }

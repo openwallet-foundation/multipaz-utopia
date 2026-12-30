@@ -30,7 +30,8 @@
       "id": "spirits",
       "name": "Beer, Wine & Spirits",
       "blurb": "Age-restricted — a quick credential check at checkout."
-    }
+    },
+    {"id": "footwear", "name": "Footwear", "blurb": "Shoes from independent sellers."}
   ],
   "products": [
     {
@@ -455,6 +456,78 @@
           "text": "Smooth with a warm oak finish. Worth it."
         }
       ]
+    },
+    {
+      "id": 17,
+      "aisle": "footwear",
+      "name": "Canvas Court Sneakers",
+      "price": "64.50",
+      "ageRestricted": false,
+      "unit": "1 pair",
+      "tagline": "EVERYDAY PAIR",
+      "description": "Low-top canvas sneakers with a cushioned insole and a gum rubber sole.",
+      "highlights": [
+        "Unisex",
+        "Ships in 3 days"
+      ],
+      "specs": {
+        "Aisle": "Footwear",
+        "Sold by": "Harbor Street Shoes"
+      },
+      "note": "Sold and shipped by Harbor Street Shoes.",
+      "glyph": "👟",
+      "tint": 2,
+      "reviews": [],
+      "seller": "Harbor Street Shoes",
+      "shipsInDays": 3
+    },
+    {
+      "id": 18,
+      "aisle": "footwear",
+      "name": "Trail Running Shoes",
+      "price": "89.00",
+      "ageRestricted": false,
+      "unit": "1 pair",
+      "tagline": "GRIPS WELL",
+      "description": "Lightweight trail runners with a breathable mesh upper and a lugged sole.",
+      "highlights": [
+        "Unisex",
+        "Ships in 2 days"
+      ],
+      "specs": {
+        "Aisle": "Footwear",
+        "Sold by": "Northpeak Outfitters"
+      },
+      "note": "Sold and shipped by Northpeak Outfitters.",
+      "glyph": "👟",
+      "tint": 5,
+      "reviews": [],
+      "seller": "Northpeak Outfitters",
+      "shipsInDays": 2
+    },
+    {
+      "id": 19,
+      "aisle": "footwear",
+      "name": "Leather Chelsea Boots",
+      "price": "129.00",
+      "ageRestricted": false,
+      "unit": "1 pair",
+      "tagline": "HAND FINISHED",
+      "description": "Full-grain leather boots with elastic side panels and a stitched sole.",
+      "highlights": [
+        "Unisex",
+        "Ships in 5 days"
+      ],
+      "specs": {
+        "Aisle": "Footwear",
+        "Sold by": "Cobbler & Co."
+      },
+      "note": "Sold and shipped by Cobbler & Co..",
+      "glyph": "🥾",
+      "tint": 4,
+      "reviews": [],
+      "seller": "Cobbler & Co.",
+      "shipsInDays": 5
     }
   ]
 }

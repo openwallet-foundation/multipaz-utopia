@@ -349,7 +349,7 @@ class MarketplaceVerifierAssistant : VerifierAssistant {
     }
 }
 
-private suspend fun getPaymentProcessor(serviceUrl: String): PaymentProcessor {
+internal suspend fun getPaymentProcessor(serviceUrl: String): PaymentProcessor {
     val exceptionMap = RpcExceptionMap.Builder().build()
     val dispatcher = RpcAuthorizedServerClient.connect(
         exceptionMap = exceptionMap,

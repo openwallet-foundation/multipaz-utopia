@@ -30,10 +30,13 @@ class MarketplaceCatalogTest {
         14 to ("Craft Lager" to "11.00"),
         15 to ("Reserve Red Wine" to "18.00"),
         16 to ("Old Oak Bourbon" to "42.00"),
+        17 to ("Canvas Court Sneakers" to "64.50"),
+        18 to ("Trail Running Shoes" to "89.00"),
+        19 to ("Leather Chelsea Boots" to "129.00"),
     )
 
     @Test
-    fun resource_holdsExactlyTheSixteenProducts_withUnchangedNamesAndPrices() {
+    fun resource_holdsExactlyTheseProducts_withUnchangedNamesAndPrices() {
         assertEquals(expected.keys, marketplaceCatalog.products.map { it.id }.toSet())
         for ((id, nameAndPrice) in expected) {
             val p = findCatalogProduct(id)!!
@@ -43,9 +46,9 @@ class MarketplaceCatalogTest {
     }
 
     @Test
-    fun resource_holdsTheSixAislesInDisplayOrder() {
+    fun resource_holdsTheSevenAislesInDisplayOrder() {
         assertEquals(
-            listOf("produce", "bakery", "dairy", "pantry", "beverages", "spirits"),
+            listOf("produce", "bakery", "dairy", "pantry", "beverages", "spirits", "footwear"),
             marketplaceCatalog.aisles.map { it.id },
         )
         assertEquals("USD", marketplaceCatalog.currency)
@@ -92,7 +95,15 @@ class MarketplaceCatalogTest {
     @Test
     fun unknownId_returnsNull() {
         assertNull(findCatalogProduct(0))
-        assertNull(findCatalogProduct(17))
+        assertNull(findCatalogProduct(20))
         assertNull(findCatalogProduct(-1))
+    }
+
+    @Test
+    fun footwear_hasSeveralSellers_onBothSidesOfAHundredDollars() {
+        val shoes = marketplaceCatalog.products.filter { it.aisle == "footwear" }
+        assertTrue(shoes.map { it.seller }.toSet().size >= 2)
+        assertTrue(shoes.any { it.price.toDouble() <= 100 })
+        assertTrue(shoes.any { it.price.toDouble() > 100 })
     }
 }
