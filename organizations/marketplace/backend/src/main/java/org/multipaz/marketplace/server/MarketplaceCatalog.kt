@@ -48,6 +48,9 @@ data class CatalogProduct(
     val glyph: String,
     val tint: Int,
     val reviews: List<CatalogReview> = emptyList(),
+    /** Who sells and ships it; the MCP's merchant agents group offers by this. */
+    val seller: String = "Utopia Marketplace",
+    val shipsInDays: Int = 2,
 )
 
 @Serializable

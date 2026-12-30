@@ -1,7 +1,6 @@
 package org.multipaz.records.payment
 
 import io.ktor.utils.io.CancellationException
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.bytestring.ByteString
 import org.multipaz.cbor.annotation.CborSerializable
@@ -16,6 +15,7 @@ import org.multipaz.rpc.handler.RpcAuthInspector
 import org.multipaz.rpc.handler.RpcAuthInspectorSignature
 import org.multipaz.server.enrollment.ServerIdentity
 import org.multipaz.server.enrollment.getLocalRootCertificate
+import org.multipaz.server.payment.MandatePaymentRequest
 import org.multipaz.server.payment.PaymentProcessor
 import org.multipaz.server.payment.PaymentTransactionData
 import org.multipaz.server.payment.PaymentTransactionRequest
@@ -125,7 +125,7 @@ class PaymentProcessorImpl: PaymentProcessor, RpcAuthInspector by rpcAuth {
         val payerName = claims.find { it.dataElementName == "holder_name"}?.value?.asTstr
         // We don't have transaction support in our simplistic storage interface; this lock
         // prevents conflicts/inconsistencies on a single-machine server.
-        transactionLock.withLock {
+        ledgerLock.withLock {
             if (draft.presentmentRecord != null) {
                 throw InvalidRequestException("Transaction '$transactionId' is already committed")
             }
@@ -149,6 +149,11 @@ class PaymentProcessorImpl: PaymentProcessor, RpcAuthInspector by rpcAuth {
                 payerName = payerName,
                 presentmentRecord = presentmentRecord
             )
+            try {
+                AgentLedger.requireUnheld(payerAccount, (amount * 100).roundToLong(), now)
+            } catch (err: MandateRefused) {
+                throw InvalidRequestException(err.message!!)
+            }
             // NB: applyPayment will fail if the transaction cannot be applied
             PaymentAccount.applyPayment(transactionId, paymentData)
             // This update must never fail, if it does, our storage becomes inconsistent
@@ -169,12 +174,48 @@ class PaymentProcessorImpl: PaymentProcessor, RpcAuthInspector by rpcAuth {
         throw InvalidRequestException("Error commiting transaction: ${err.message}")
     }
 
+    override suspend fun reserveMandatePayment(request: MandatePaymentRequest): String = refusable {
+        val now = Clock.System.now()
+        val trustManager = BackendEnvironment.getInterface(TrustManagerInterface::class)!!
+        val verified = verifyAgentMandate(
+            checkout = request.checkout,
+            payment = request.payment,
+            nonce = request.nonce,
+            audience = request.audience,
+            merchantId = request.merchantId,
+            now = now,
+            isTrustedIssuer = { chain ->
+                trustManager.verify(chain = chain.certificates, atTime = now).isTrusted
+            }
+        )
+        AgentLedger.reserve(
+            payment = verified.copy(payerName = PaymentAccount.lookupAccountName(verified.payerAccount)),
+            payeeAccount = request.payeeAccount,
+            payeeName = PaymentAccount.lookupAccountName(request.payeeAccount),
+            now = now
+        )
+    }
+
+    override suspend fun captureReservation(reservationId: String): String = refusable {
+        AgentLedger.capture(reservationId, Clock.System.now().truncateToWholeSeconds())
+    }
+
+    override suspend fun releaseReservation(reservationId: String): String = refusable {
+        AgentLedger.release(reservationId)
+        reservationId
+    }
+
+    /** A refusal reaches the caller as an invalid request, with its reason. */
+    private suspend fun <T> refusable(block: suspend () -> T): T = try {
+        block()
+    } catch (err: MandateRefused) {
+        throw InvalidRequestException(err.message!!)
+    }
+
     companion object {
         private val rpcAuth = RpcAuthInspectorSignature {
             getLocalRootCertificate(ServerIdentity.PAYMENT_PROCESSOR, true)
         }
-
-        private val transactionLock = Mutex()
     }
 }
 

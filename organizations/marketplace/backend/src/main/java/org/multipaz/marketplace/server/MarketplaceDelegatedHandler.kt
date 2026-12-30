@@ -20,17 +20,11 @@ import kotlinx.serialization.json.put
 import org.multipaz.documenttype.knowntypes.PaymentTransaction
 import org.multipaz.rpc.backend.BackendEnvironment
 import org.multipaz.rpc.backend.Configuration
-import org.multipaz.rpc.client.RpcAuthorizedServerClient
 import org.multipaz.rpc.handler.InvalidRequestException
 import org.multipaz.rpc.handler.RpcAuthClientSession
-import org.multipaz.rpc.handler.RpcExceptionMap
-import org.multipaz.rpc.handler.RpcNotifier
 import org.multipaz.server.common.enrollmentServerUrl
 import org.multipaz.server.common.getBaseUrl
-import org.multipaz.server.enrollment.ServerIdentity
-import org.multipaz.server.enrollment.getServerIdentity
 import org.multipaz.server.payment.PaymentProcessor
-import org.multipaz.server.payment.PaymentProcessorStub
 import org.multipaz.server.payment.PaymentTransactionRequest
 import org.multipaz.trustmanagement.TrustManagerInterface
 import org.multipaz.util.Logger
@@ -371,19 +365,4 @@ class DelegatedVerifierAssistant : VerifierAssistant {
         // The browser ignores this result — it only carries the sealed reference back to /verify.
         return buildJsonObject { put("approved", trusted) }
     }
-}
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-private suspend fun getPaymentProcessor(serviceUrl: String): PaymentProcessor {
-    val exceptionMap = RpcExceptionMap.Builder().build()
-    val dispatcher = RpcAuthorizedServerClient.connect(
-        exceptionMap = exceptionMap,
-        rpcEndpointUrl = "$serviceUrl/rpc",
-        callingServerUrl = BackendEnvironment.getBaseUrl(),
-        signingKey = getServerIdentity(ServerIdentity.PAYMENT_PROCESSOR)
-    )
-    return PaymentProcessorStub("payment", dispatcher, RpcNotifier.SILENT)
 }

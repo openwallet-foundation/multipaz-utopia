@@ -26,8 +26,8 @@ class CatalogRouteTest {
         assertEquals(HttpStatusCode.OK, res.status)
         assertTrue(res.contentType()!!.match(ContentType.Application.Json))
         val served = MarketplaceCatalog.parse(res.bodyAsText())
-        assertEquals(6, served.aisles.size)
-        assertEquals(16, served.products.size)
+        assertEquals(7, served.aisles.size)
+        assertEquals(19, served.products.size)
         assertTrue(served.products.first { it.id == 16 }.ageRestricted)
         assertEquals("42.00", served.products.first { it.id == 16 }.price)
     }
